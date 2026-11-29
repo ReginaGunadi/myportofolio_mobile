@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/screens/award_list_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
+import 'package:myportofolio_mobile/screens/award_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
-import 'package:myportofolio_mobile/screens/award_form.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
@@ -32,7 +34,7 @@ class LeftDrawer extends StatelessWidget {
                 ),
                 SizedBox(height: 10),
                 Text(
-                  'Explore personal projects and experiences!',
+                  'Explore personal achievements and experiences!',
                   style: TextStyle(fontSize: 15, color: Colors.white),
                 ),
               ],
@@ -48,6 +50,18 @@ class LeftDrawer extends StatelessWidget {
               );
             },
           ),
+
+          ListTile(
+            leading: const Icon(Icons.folder),
+            title: const Text('See Achievement'),
+            onTap: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => AwardListScreen()),
+              );
+            },
+          ),
+
           ListTile(
             leading: const Icon(Icons.add_circle_outline),
             title: const Text('Add Achievement'),
@@ -66,18 +80,32 @@ class LeftDrawer extends StatelessWidget {
           ),
 
           ListTile(
-            leading: const Icon(Icons.add_circle_outline),
-            title: const Text('Add Experience'),
+            leading: const Icon(Icons.folder),
+            title: const Text('See Experience'),
             onTap: () {
-              Navigator.push(
+              Navigator.pushReplacement(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const ExperienceFormPage(),
-                ),
+                MaterialPageRoute(builder: (context) => ExperienceListScreen()),
               );
             },
           ),
 
+          ListTile(
+            leading: const Icon(Icons.add_circle_outline),
+            title: const Text('Add Experience'),
+            onTap: () async {
+              final ok = await ensureLoggedIn(context);
+              if (!context.mounted) return;
+              if (ok) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ExperienceFormPage(),
+                  ),
+                );
+              }
+            },
+          ),
           if (!isLoggedIn)
             ListTile(
               leading: const Icon(Icons.login),

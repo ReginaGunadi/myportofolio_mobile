@@ -1,16 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/award_form.dart';
-import 'package:myportofolio_mobile/screens/award_list_screen.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/award_list_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:provider/provider.dart';
 
 final List<ItemHomepage> items = [
-  ItemHomepage("Lihat Penghargaan", Icons.folder, Colors.indigo),
-  ItemHomepage("Tambah Penghargaan", Icons.add_circle, Colors.indigoAccent),
-  ItemHomepage("Tambah Pengalaman", Icons.add_circle, Colors.lightBlue),
-  ItemHomepage("Logout", Icons.logout, Colors.lightBlueAccent),
+  ItemHomepage("See Achievements", Icons.folder, Colors.indigo),
+  ItemHomepage("Add Achievements", Icons.add_circle, Colors.indigoAccent),
+  ItemHomepage("See Experiences", Icons.folder, Colors.lightBlue),
+  ItemHomepage("Add Experiences", Icons.add_circle, Colors.lightBlueAccent),
+  ItemHomepage("Logout", Icons.logout, Colors.cyanAccent),
 ];
 
 class ItemHomepage {
@@ -42,16 +44,16 @@ class ItemCard extends StatelessWidget {
             ..hideCurrentSnackBar()
             ..showSnackBar(
               SnackBar(
-                content: Text("Kamu telah menekan tombol ${item.name}!"),
+                content: Text("You've pressed the ${item.name} button!"),
               ),
             );
 
-          if (item.name == "Lihat Penghargaan") {
+          if (item.name == "See Achievements") {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const AwardListScreen()),
             );
-          } else if (item.name == "Tambah Penghargaan") {
+          } else if (item.name == "Add Achievements") {
             final ok = await ensureLoggedIn(context);
             if (!context.mounted) return;
             if (ok) {
@@ -60,13 +62,24 @@ class ItemCard extends StatelessWidget {
                 MaterialPageRoute(builder: (context) => const AwardFormPage()),
               );
             }
-          } else if (item.name == "Tambah Pengalaman") {
+          } else if (item.name == "See Experiences") {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const ExperienceFormPage(),
+                builder: (context) => const ExperienceListScreen(),
               ),
             );
+          } else if (item.name == "Add Experiences") {
+            final ok = await ensureLoggedIn(context);
+            if (!context.mounted) return;
+            if (ok) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ExperienceFormPage(),
+                ),
+              );
+            }
           } else if (item.name == "Logout") {
             final auth = context.read<AuthState>();
             final wasLoggedIn = auth.isLoggedIn;
@@ -80,7 +93,7 @@ class ItemCard extends StatelessWidget {
               ..showSnackBar(
                 SnackBar(
                   content: Text(
-                    wasLoggedIn ? "Kamu berhasil logout." : "Kamu belum login.",
+                    wasLoggedIn ? "Logout successful." : "You need to login.",
                   ),
                 ),
               );

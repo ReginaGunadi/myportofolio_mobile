@@ -6,6 +6,23 @@ class ExperienceDetailScreen extends StatelessWidget {
 
   final Experience experience;
 
+  String toRawGithubUrl(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return url;
+
+    if (uri.host == 'github.com' &&
+        uri.pathSegments.length >= 5 &&
+        uri.pathSegments[2] == 'blob') {
+      final owner = uri.pathSegments[0];
+      final repo = uri.pathSegments[1];
+      final branch = uri.pathSegments[3];
+      final filePath = uri.pathSegments.sublist(4).join('/');
+      return 'https://raw.githubusercontent.com/$owner/$repo/$branch/$filePath';
+    }
+
+    return url;
+  }
+
   String _formatDateOrDash(DateTime? date) {
     if (date == null) return '-';
     final day = date.day.toString().padLeft(2, '0');
@@ -26,8 +43,21 @@ class ExperienceDetailScreen extends StatelessWidget {
             Text('Kategori: ${experience.category}'),
             const SizedBox(height: 8),
             Text(experience.description),
+            const SizedBox(height: 8),
             Text('Mulai: ${_formatDateOrDash(experience.startedAt)}'),
             Text('Selesai: ${_formatDateOrDash(experience.endedAt)}'),
+            const SizedBox(height: 8),
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Image.network(
+                toRawGithubUrl(experience.thumbnail),
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Icon(Icons.broken_image);
+                },
+              ),
+            ),
           ],
         ),
       ),

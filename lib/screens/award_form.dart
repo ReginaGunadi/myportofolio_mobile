@@ -53,15 +53,15 @@ class _AwardFormPageState extends State<AwardFormPage> {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Penghargaan berhasil ditambahkan!'),
+          title: const Text('Award successfully added!'),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nama Penghargaan: ${newAward.title}'),
-                Text('Deskripsi: ${newAward.description}'),
-                Text('Kategori: ${newAward.category}'),
-                Text('Tautan: ${newAward.image}'),
+                Text('Award Name: ${newAward.title}'),
+                Text('Description: ${newAward.description}'),
+                Text('Category: ${newAward.category}'),
+                Text('Image Link: ${newAward.image}'),
               ],
             ),
           ),
@@ -82,12 +82,14 @@ class _AwardFormPageState extends State<AwardFormPage> {
         await auth.logout();
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Sesi berakhir. Silakan login ulang.')),
+          const SnackBar(
+            content: Text('Session expired. Please log in again.'),
+          ),
         );
         await ensureLoggedIn(context);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Gagal menyimpan (${e.statusCode}).')),
+          SnackBar(content: Text('Failed to save (${e.statusCode}).')),
         );
       }
     }
@@ -113,8 +115,8 @@ class _AwardFormPageState extends State<AwardFormPage> {
                 padding: const EdgeInsets.all(8.0),
                 child: TextFormField(
                   decoration: InputDecoration(
-                    hintText: "Nama Penghargaan",
-                    labelText: "Nama Penghargaan",
+                    hintText: "Award Name",
+                    labelText: "Award Name",
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.0),
                     ),
@@ -126,7 +128,7 @@ class _AwardFormPageState extends State<AwardFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Nama Penghargaan tidak boleh kosong!";
+                      return "Award Name cannot be empty!";
                     }
                     return null;
                   },
@@ -139,8 +141,8 @@ class _AwardFormPageState extends State<AwardFormPage> {
                 child: TextFormField(
                   maxLines: 5,
                   decoration: InputDecoration(
-                    hintText: "Deskripsi Penghargaan",
-                    labelText: "Deskripsi Penghargaan",
+                    hintText: "Award Description",
+                    labelText: "Award Description",
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.0),
                     ),
@@ -152,7 +154,7 @@ class _AwardFormPageState extends State<AwardFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Deskripsi Penghargaan tidak boleh kosong!";
+                      return "Award Description cannot be empty!";
                     }
                     return null;
                   },
@@ -164,7 +166,7 @@ class _AwardFormPageState extends State<AwardFormPage> {
                 padding: const EdgeInsets.all(8.0),
                 child: DropdownButtonFormField<String>(
                   decoration: InputDecoration(
-                    labelText: "Kategori Penghargaan",
+                    labelText: "Award Category",
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.0),
                     ),
@@ -192,8 +194,8 @@ class _AwardFormPageState extends State<AwardFormPage> {
                 child: TextFormField(
                   keyboardType: TextInputType.url,
                   decoration: InputDecoration(
-                    hintText: "URL Penghargaan (contoh: https://...)",
-                    labelText: "Tautan Penghargaan",
+                    hintText: "Award URL (e.g., https://...)",
+                    labelText: "Award Link",
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(5.0),
                     ),
@@ -205,17 +207,17 @@ class _AwardFormPageState extends State<AwardFormPage> {
                   },
                   validator: (String? value) {
                     if (value == null || value.trim().isEmpty) {
-                      return "Tautan Penghargaan tidak boleh kosong!";
+                      return "Award Link cannot be empty!";
                     }
                     if (!_isValidUrl(value)) {
-                      return "Format URL tidak valid (contoh: https://...)";
+                      return "Invalid URL format (e.g., https://...)";
                     }
                     return null;
                   },
                 ),
               ),
 
-              // === Tombol Simpan dan Cancel ===
+              // === Save and Cancel Buttons ===
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Row(

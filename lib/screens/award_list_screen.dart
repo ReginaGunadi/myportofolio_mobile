@@ -12,6 +12,23 @@ class AwardListScreen extends StatefulWidget {
   State<AwardListScreen> createState() => _AwardListScreenState();
 }
 
+String toRawGithubUrl(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return url;
+
+  if (uri.host == 'github.com' &&
+      uri.pathSegments.length >= 5 &&
+      uri.pathSegments[2] == 'blob') {
+    final owner = uri.pathSegments[0];
+    final repo = uri.pathSegments[1];
+    final branch = uri.pathSegments[3];
+    final filePath = uri.pathSegments.sublist(4).join('/');
+    return 'https://raw.githubusercontent.com/$owner/$repo/$branch/$filePath';
+  }
+
+  return url;
+}
+
 class _AwardListScreenState extends State<AwardListScreen> {
   late Future<List<Award>> _awardsFuture;
 
@@ -89,6 +106,15 @@ class _AwardListScreenState extends State<AwardListScreen> {
                 final award = awards[index];
                 return Card(
                   child: ListTile(
+                    leading: Image.network(
+                      toRawGithubUrl(award.image),
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Icon(Icons.broken_image);
+                      },
+                    ),
                     title: Text(award.title),
                     subtitle: Text(
                       '${award.category}\n${award.description}',
