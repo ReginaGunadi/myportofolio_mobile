@@ -16,6 +16,20 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+[![CI](https://github.com/ReginaGunadi/myportofolio_mobile/actions/workflows/main.yaml/badge.svg)](https://github.com/ReginaGunadi/myportofolio_mobile/actions/workflows/main.yaml)
+
+## Setup & Run
+1. Menginstall depedencies: `flutter pub get`
+2. Membuat g.dart files: `dart run build_runner build --delete-conflicting-outputs`
+3. Run app: 
+- Untuk localhost: `flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000`
+- Untuk pws: `flutter run -d chrome --web-port=8080 --dart-define=API_BASE_URL=https://regina-gunadi-myportofolio.pws.cs.ui.ac.id`
+
+ ## Repository Terkait
+- Django Repository: `https://github.com/ReginaGunadi/myportofolio`
+- Deployed API Base URL: `https://regina-gunadi-myportofolio.pws.cs.ui.ac.id/`
+
+
 ### Tugas 7
 <div align = "justify">
 
@@ -131,4 +145,40 @@ Untuk minggu ini, saya tidak menemukan kekurangan AI yang cukup signifikan. AI m
 Untuk selengkapnya dapat dilihat di: 
 https://share.gemini.google/gsoOpNmQFi8R
 
+</div>
+
+
+### Tugas 9
+<div align = "justify">
+
+1. Kita menggunakan @JsonSerializable(fieldRename: FieldRename.snake) dan @JsonKey(includeToJson: false) daripada mengirim objek Map mentah langsung dari widget untuk menghindari kesalahan pengetikan, penyeragaman penulisan, dan mengurangi kode yang redundan. Dengan dart yang menggunakan konvensi camelCase, @JsonSerializable(fieldRename: FieldRename.snake) digunakan supaya seluruh JSON yang dihasilkan dart memiliki keseragaman konvensi yaitu snake_case. Contohnya, di mobile app section Experience ini, saya menulis startedAt, namun di JSON tertulis started_at. Selain itu, JSON digunakan untuk berbagai macam kebutuhan berkaitan dengan API, contoh: GET, POST, DELETE, PATCH, PUT. Dengan menggunakan @JsonKey(includeToJson: false) kita membatasi hal yang dimasukkan ke JSON, contohnya membatasi field yang bersifat read only seperti id ikut dikirim saat POST. Dengan pendekatan ini, kita bisa mencegah bug berupa perbedaan penamaan variable di dart dan JSON dari DRF. 
+
+2. Future yang diteruskan ke FutureBuilder harus diinisialisasi di dalam initState() karena build() dapat dipanggil berulang saat widget melakukan rebuild. Jika Future langsung dibuat dalam build(), request akan dipanggil berulang-ulang. Kita harus menginisialisasikan di initState() untuk memastikan objek Future hanya dibuat sekali di awal. Selain itu ApiClient sebaiknya melempar ApiException daripada null agar kita dapat melakukan pengecekan apa sebab dari kesalahan respons HTTP tersebut. Contoh, dengan ApiException, kita bisa mengetahui status respons HTTPnya dan dari situ mengetahui penyebabnya dan melakukan penanganan yang tepat. Bila semuanya mengembalikan null, maka kita tidak tahu penyebabnya. 
+
+3. Perbedaan SessionAuthentication milik Django dan TokenAuthentication milik DRF adalah: 
+- Penyimpanan dan pengiriman data autentikasi: SessionAuthentication menyimpan data sesi di server dan menggunakan cookie pada browser user, sedangkan TokenAuthentication menyimpan token di server dan mengirimkan salinan token ke mobile user saat ada permintaan.
+- Alur sesi dan token: SessionAuthentication bergantung pada sesi browser yang dikelola lewat cookie, sementara TokenAuthentication mengirimkan token di setiap request API.
+myportfolio_mobile memakai TokenAuthentication karena aplikasi mobile lebih mudah mengirim token autentikasi lewat header dibanding menggunakan cookie dan mekanisme CSRF di browser. Sementara itu, SessionAuthentication tetap diaktifkan di backend Django agar fitur seperti Django Admin atau akses web/API lewat browser tetap berjalan dengan baik.
+
+4. Pada pipeline CI, job build (very_good_workflows) digunakan untuk mengecek kualitas kode kita lewat instalasi dependensi, langkah setup (build_runner), cek format (dart format), analisis kode (flutter analyze), dan pengecekan kualitas lainnya. Sedangkan job build_apk akan mengkompilasi APK dan menguploadnya sebagai artifact setelah seluruh tahap validasinya lolos. Berkas *.g.dart dimasukkan ke .gitignore supaya repository tidak penuh dengan file kode hasil generate mesin dan nanti terjadi konflik merge. Hal ini dilakukan karena file tersebut dapat dibuat ulang oleh CI ataupun di lokal saat proses build.
+
+### Setup Mingguan
+Pada minggu ini saya melakukan: 
+1. Menambahkan model JSON untuk Experience 
+2. Integrasi Backend untuk Experience
+3. Pengiriman formulir Experience yang terautentikasi
+4. Pengecekan CI/CD dan repositori
+5. Buat test API sederhana 
+
+### AI Disclosure
+Pada minggu ini, saya menggunakan AI sebagai teman debugging dan tutor. 
+Strategi prompting yang saya gunakan adalah: 
+- Saya memaparkan pendekatan yang saya pikirkan untuk suatu masalah, dan meminta AI untuk mengecek apakah hal tersebut termasuk best practice atau bukan. 
+- Saya meminta AI untuk menjelaskan suatu konsep atau penyebab dari error tertentu yang tidak saya pahami, lalu meminta untuk memberikan rekomendasi cara perbaikan. 
+
+### Kekurangan AI: 
+Seperti pada minggu-minggu sebelumnya, saya tidak menemukan kekurangan AI yang cukup signifikan. AI mampu menjawab dengan cukup baik walau konteksnya kurang lengkap karena saya hanya mengirimkan potongan kode/screenshot error. 
+
+Untuk selengkapnya dapat dilihat di: 
+https://share.gemini.google/18fWIfBEMALk
 </div>
