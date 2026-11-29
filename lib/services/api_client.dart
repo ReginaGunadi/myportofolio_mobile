@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
 import 'package:myportofolio_mobile/models/award.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 
 /// Exception thrown when an API request returns a non-2xx status code.
 class ApiException implements Exception {
@@ -25,6 +26,19 @@ class ApiClient {
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
+  Future<List<Experience>> getExperiences() async {
+    final response = await _client.get(
+      _uri('/api/v1/experiences/'),
+      headers: const {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as List<dynamic>;
+    return decoded
+        .map((item) => Experience.fromJson(item as Map<String, dynamic>))
+        .toList();
+  }
+
   Future<List<Award>> getAwards() async {
     final response = await _client.get(
       _uri('/api/v1/awards/'),
@@ -36,6 +50,30 @@ class ApiClient {
     return decoded
         .map((item) => Award.fromJson(item as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    // TODO: Send HTTP POST to /api/v1/projects/ with:
+    // - headers: Accept, Content-Type (application/json; charset=UTF-8),
+    //   and Authorization ('Token $token')
+    // - body: jsonEncode(project.toJson())
+    // Call _ensureSuccess(response), decode the JSON object, and return Project.fromJson(...)
+    final response = await _client.post(
+      _uri('/api/v1/experiences/'),
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json; charset=UTF-8',
+        'Authorization': 'Token $token',
+      },
+      body: jsonEncode(experience.toJson()),
+    );
+    _ensureSuccess(response);
+
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return Experience.fromJson(decoded);
   }
 
   Future<Award> createAward(Award award, {required String token}) async {
